@@ -4,3 +4,8 @@
 ./ output
 ./ output/main
 ./ build/main
+files.ps1
+model/__pycache__/calculator.cpython-313.pyc
+model/__pycache__/combustion.cpython-313.pyc
+model/__pycache__/geometry.cpython-313.pyc
+model/__pycache__/thermodynamics.cpython-313.pyc

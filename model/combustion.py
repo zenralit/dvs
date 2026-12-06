@@ -16,7 +16,11 @@ def wiebe_fraction(theta: float | np.ndarray, start_angle: float, duration: floa
     progress = np.where(angles < start_angle, 0.0, normalized)
     progress = np.where(progress > 1.0, 1.0, progress)
     exponent = m + 1.0
-    value = 1.0 - np.exp(-a * np.power(np.clip(progress, 0.0, 1.0), exponent))
+    denominator = -math.expm1(-a)
+    value = (
+        -np.expm1(-a * np.power(np.clip(progress, 0.0, 1.0), exponent))
+        / denominator
+    )
     value = np.where(angles > start_angle + duration, 1.0, value)
     value = np.where(angles < start_angle, 0.0, value)
     return value.item() if np.ndim(theta) == 0 else value
@@ -24,6 +28,8 @@ def wiebe_fraction(theta: float | np.ndarray, start_angle: float, duration: floa
 
 def heat_release_rate(theta: float | np.ndarray, total_energy: float, start_angle: float, duration: float, a: float, m: float) -> float | np.ndarray:
     """Return dQ_comb/dtheta in J/rad, including explicit derivative of Wiebe."""
+    if duration <= 0.0 or a <= 0.0 or m <= -1.0:
+        raise ValueError("Combustion duration and shape parameters are invalid")
     angles = np.asarray(theta, dtype=float)
     normalized = (angles - start_angle) / duration
     active = (angles >= start_angle) & (angles <= start_angle + duration)
@@ -39,6 +45,7 @@ def heat_release_rate(theta: float | np.ndarray, total_energy: float, start_angl
         / duration
         * intermediate
         * np.exp(-a * np.power(clipped, exponent))
+        / -math.expm1(-a)
     )
     return derivative.item() if np.ndim(theta) == 0 else derivative
 

@@ -26,7 +26,7 @@ def smoke_test() -> None:
             geometry=geometry,
             rpm=4000.0,
             initial_pressure=1.0e5,
-            initial_temperature=300.0 + 273.15,
+            initial_temperature=300.0,
             volumetric_efficiency=0.9,
             lambda_value=1.0,
             fuel=fuel,
@@ -35,11 +35,11 @@ def smoke_test() -> None:
             pin_mass=0.1,
             rod_mass=0.3,
             rod_factor=0.25,
-            combustion_start=350.0,
-            combustion_duration=32.0,
+            combustion_start=345.0,
+            combustion_duration=50.0,
             wiebe_a=5.0,
             wiebe_m=2.0,
-            wall_heat_loss=0.0,
+            wall_heat_loss=0.25,
         )
     )
     print(f"максимальное давление, бар={output.pressure_max / 1e5:.3f}")
@@ -49,6 +49,14 @@ def smoke_test() -> None:
     print(f"энергия топлива за цикл, кДж={output.released_energy / 1000:.6g}")
     print(f"ресурс, циклов={output.fatigue_life:.6g}")
     print(f"время работы при {4000:g} об/мин, ч={output.operating_time_seconds / 3600:.6g}")
+    residuals = output.result.verification_residuals
+    print(
+        "вектор невязок="
+        f"({residuals.r_kin:.3e}, {residuals.r_comb:.3e}, "
+        f"{residuals.r_therm:.3e}, {residuals.r_eos:.3e}, "
+        f"{residuals.r_num:.3e})"
+    )
+    print(f"индекс согласованности={residuals.consistency_index:.3e}")
 
 
 def main() -> None:

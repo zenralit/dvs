@@ -61,6 +61,22 @@ class Geometry:
         """Cylinder volume in m^3 using V_c + A_p*s(theta)."""
         return self.cylinder_clearance + self.area * self.piston_position(theta)
 
+    def volume_derivative(self, theta: float | np.ndarray) -> float | np.ndarray:
+        """Return the analytical derivative dV/dtheta in m^3/rad."""
+        theta = np.asarray(theta, dtype=float)
+        crank_radius = self.crank_radius
+        sin_theta = np.sin(theta)
+        cos_theta = np.cos(theta)
+        sqrt_term = np.sqrt(
+            self.rod_length**2 - crank_radius**2 * sin_theta**2
+        )
+        position_derivative = (
+            crank_radius * sin_theta
+            + crank_radius**2 * sin_theta * cos_theta / sqrt_term
+        )
+        derivative = self.area * position_derivative
+        return derivative.item() if np.ndim(theta) == 0 else derivative
+
     def piston_velocity(self, theta: float, rpm: float) -> float:
         """Analytical piston velocity using d s / d t."""
         omega = 2.0 * math.pi * rpm / 60.0
@@ -83,7 +99,12 @@ class Geometry:
             * (
                 cos_theta**2
                 - sin_theta**2
-                + (self.crank_radius**2 * sin_theta**2 / sqrt_term**2)
+                + (
+                    self.crank_radius**2
+                    * sin_theta**2
+                    * cos_theta**2
+                    / sqrt_term**2
+                )
             )
             / sqrt_term
         )

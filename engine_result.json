@@ -1,12 +1,20 @@
 {
   "fuel_mass": 3.015928947446202e-05,
   "released_energy": 1167.1645026616802,
-  "pressure_max_bar": 29.311513162972606,
-  "temperature_max_C": 756.1340300823578,
-  "gas_force_max_N": 14224.258505943264,
-  "rod_force_max_N": 9112.534507986467,
-  "stress_max_MPa": 385.31670560431695,
-  "fatigue_life_cycles": 343325873.87827796,
-  "operating_time_hours": 2861.0489489856495,
-  "fatigue_state": "нормально"
+  "pressure_max_bar": 81.48473771301938,
+  "temperature_max_C": 2171.392131390581,
+  "gas_force_max_N": 40449.381539626076,
+  "rod_force_max_N": 35337.65754166928,
+  "stress_max_MPa": 14.060407187613151,
+  "fatigue_life_cycles": 7200483729.41518,
+  "operating_time_hours": 60004.03107845983,
+  "fatigue_state": "нормально",
+  "verification_residuals": {
+    "r_kin": 1.2586616308196205e-06,
+    "r_comb": 6.889595687009382e-07,
+    "r_therm": 0.009495366797974872,
+    "r_eos": 1.561300813246816e-16,
+    "r_num": 0.00013007897380167683,
+    "consistency_index": 0.004246855618605446
+  }
 }

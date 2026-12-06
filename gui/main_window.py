@@ -70,16 +70,16 @@ class MainWindow(QWidget):
                 ("rod_factor", "k_шатуна", 0.25),
             ]),
             ("Параметры работы", [
-                ("initial_pressure", "Начальное давление, бар", 1.0),
-                ("initial_temperature", "Начальная температура, °C", 300.0),
+                ("initial_pressure", "Начальное давление в НМТ, бар", 1.0),
+                ("initial_temperature", "Температура в НМТ, °C", 26.85),
                 ("volumetric_efficiency", "ηv", 0.9),
                 ("lambda_value", "λ", 1.0),
                 ("combustion_efficiency", "ηc", 0.9),
-                ("combustion_start", "Начало сгорания, °", 350.0),
-                ("combustion_duration", "Длительность, °", 32.0),
+                ("combustion_start", "Начало сгорания, °", 345.0),
+                ("combustion_duration", "Длительность, °", 50.0),
                 ("wiebe_a", "Wiebe a", 5.0),
                 ("wiebe_m", "Wiebe m", 2.0),
-                ("wall_heat_loss", "Тепловые потери", 0.0),
+                ("wall_heat_loss", "Доля теплоты, отведённая стенкам (0–1)", 0.25),
             ]),
         ):
             group = QGroupBox(group_name)
@@ -106,7 +106,7 @@ class MainWindow(QWidget):
             ("LHV", "LHV, Дж/кг", 43e6),
             ("density", "Плотность, кг/м³", 740.0),
             ("AFR_st", "AFR_st", 14.7),
-            ("gamma", "Коэффициент γ", 1.35),
+            ("gamma", "Коэффициент γ", 1.30),
             ("R", "R, Дж/кг·К", 287.0),
         ):
             item = QVBoxLayout()
@@ -140,6 +140,8 @@ class MainWindow(QWidget):
             ("Время работы при заданных оборотах", "—"),
             ("Состояние", "—"),
             ("Средние обороты", "—"),
+            ("Невязки r_kin/r_comb/r_therm/r_EOS/r_num", "—"),
+            ("Индекс согласованности", "—"),
         ]
         self.results_layout = results_layout
         for row, (label, value) in enumerate(self.result_labels):
@@ -231,6 +233,9 @@ class MainWindow(QWidget):
                 wiebe_a=float(self.fields["wiebe_a"].text()),
                 wiebe_m=float(self.fields["wiebe_m"].text()),
                 wall_heat_loss=float(self.fields["wall_heat_loss"].text()),
+                combustion_efficiency=float(
+                    self.fields["combustion_efficiency"].text()
+                ),
             )
             output = calculate(input_data)
             self._last_output = output
@@ -239,6 +244,20 @@ class MainWindow(QWidget):
                 f"{output.temperature_max - 273.15:.1f} °C"
             )
             self._update_graphs(output, material, input_data.rpm)
+            residuals = output.result.verification_residuals
+            residual_vector_text = " / ".join(
+                f"{value:.2e}"
+                for value in (
+                    residuals.r_kin,
+                    residuals.r_comb,
+                    residuals.r_therm,
+                    residuals.r_eos,
+                    residuals.r_num,
+                )
+                if value is not None
+            )
+            if residuals.r_num is None:
+                residual_vector_text += " / —"
             for index, (label, _) in enumerate(self.result_labels):
                 values = [
                     f"{output.pressure_max / 1e5:.2f} бар",
@@ -251,6 +270,12 @@ class MainWindow(QWidget):
                     f"при {input_data.rpm:.0f} об/мин",
                     "сломался(((((" if output.fatigue_life <= 1e5 else "Нормально",
                     f"{input_data.rpm:.0f}",
+                    residual_vector_text,
+                    (
+                        f"{residuals.consistency_index:.2e}"
+                        if residuals.consistency_index is not None
+                        else "—"
+                    ),
                 ]
                 self.result_labels[index] = (label, values[index])
                 self.results_layout.itemAtPosition(index, 1).widget().setText(values[index])
@@ -394,6 +419,14 @@ class MainWindow(QWidget):
             "fatigue_life_cycles": output.fatigue_life,
             "operating_time_hours": output.operating_time_seconds / 3600.0,
             "fatigue_state": "фрик" if output.fatigue_life <= 1e5 else "нормально",
+            "verification_residuals": {
+                "r_kin": output.result.verification_residuals.r_kin,
+                "r_comb": output.result.verification_residuals.r_comb,
+                "r_therm": output.result.verification_residuals.r_therm,
+                "r_eos": output.result.verification_residuals.r_eos,
+                "r_num": output.result.verification_residuals.r_num,
+                "consistency_index": output.result.verification_residuals.consistency_index,
+            },
         }
         Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
